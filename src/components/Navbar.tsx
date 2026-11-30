@@ -34,7 +34,7 @@ export default function Navbar() {
   }, [router]);
 
   return <>
-    {!isWatchPage && pathname !== '/admin' && <div className="ambient-scene" aria-hidden="true"><AmbientCanvas /></div>}
+    {!isWatchPage && pathname !== '/admin' && <div className="ambient-scene" aria-hidden="true"><span className="winter-frost" /><AmbientCanvas /></div>}
     <header className={`site-header${isWatchPage ? ' watch-header' : ''}`}>
       <Link href="/" className="site-logo" aria-label="WleedMovie home">
         <span className="logo-clapper">◩</span><span className="logo-word">WLEED<span>MOVIE</span></span>

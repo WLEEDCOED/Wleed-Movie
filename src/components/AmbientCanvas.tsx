@@ -40,6 +40,47 @@ function dot(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number
   ctx.fill();
 }
 
+function drawSnowfall(ctx: CanvasRenderingContext2D, particles: Particle[], width: number, height: number, time: number, delta: number, scale: number) {
+  particles.forEach((particle, index) => {
+    particle.y += (10 + 20 * particle.z) * delta / Math.max(height, 1);
+    particle.x += Math.sin(time * .4 + particle.phase) * 7 * delta / Math.max(width, 1);
+    if (particle.y > 1.03) { particle.y = -.03; particle.x = Math.random(); }
+    particle.x = (particle.x + 1) % 1;
+    const x = particle.x * width;
+    const y = particle.y * height;
+    const radius = (1 + particle.z * 2) * scale;
+    if (index % 5 !== 0) {
+      dot(ctx, x, y, radius, '#e8f5ff', .2 + particle.z * .35);
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(particle.rotation + time * .08);
+    ctx.globalAlpha = .25 + particle.z * .3;
+    ctx.strokeStyle = '#e8f5ff';
+    ctx.lineWidth = .7 * scale;
+    const size = radius * 3;
+    ctx.beginPath();
+    for (let arm = 0; arm < 6; arm++) {
+      const angle = arm * TAU / 6;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(dx * size, dy * size);
+      const stem = size * .55;
+      const branch = size * .25;
+      for (const side of [-1, 1]) {
+        ctx.moveTo(dx * stem, dy * stem);
+        ctx.lineTo(dx * stem + Math.cos(angle + side * .8) * branch, dy * stem + Math.sin(angle + side * .8) * branch);
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+}
+
 function draw(ctx: CanvasRenderingContext2D, theme: Theme, particles: Particle[], width: number, height: number, time: number, delta: number, scale: number) {
   ctx.clearRect(0, 0, width, height);
   const { effect, colors } = theme;
@@ -179,6 +220,7 @@ export default function AmbientCanvas() {
     let time = 5;
     let themeId = '';
     let particles: Particle[] = [];
+    const snow = Array.from({ length: touchScreen.matches ? 24 : 64 }, randomParticle);
     let width = 0;
     let height = 0;
     let scale = 1;
@@ -202,12 +244,14 @@ export default function AmbientCanvas() {
       time += delta;
       const theme = themes[themeId];
       if (theme) draw(ctx, theme, particles, width, height, time, delta, scale);
+      else ctx.clearRect(0, 0, width, height);
+      if (theme?.effect !== 'snow') drawSnowfall(ctx, snow, width, height, time, delta, scale);
     };
 
     const sync = () => {
       const nextThemeId = root.dataset.theme ?? 'default';
       const theme = themes[nextThemeId];
-      const active = Boolean(theme) && !root.classList.contains('ambient-particles-off') && !root.classList.contains('reduce-motion') && !reduceMotion.matches && !document.hidden;
+      const active = !root.classList.contains('ambient-particles-off') && !root.classList.contains('reduce-motion') && !reduceMotion.matches && !document.hidden;
       if (nextThemeId !== themeId) {
         themeId = nextThemeId;
         particles = theme ? Array.from({ length: Math.min(theme.count, touchScreen.matches ? 28 : 90) }, randomParticle) : [];

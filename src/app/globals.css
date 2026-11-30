@@ -521,6 +521,9 @@ body { background: var(--ambient-art), radial-gradient(ellipse at 85% 0%, rgba(v
 .ambient-scene { --ambient-glow-a: rgba(var(--accent-rgb), .13); --ambient-glow-b: rgba(var(--accent-rgb), .055); position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; contain: layout paint; }
 body > main, body > .site-footer { position: relative; z-index: 4; }
 .ambient-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: .7; pointer-events: none; }
+.winter-frost { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 24px 3px #dcefff1a; background: linear-gradient(90deg, #d8efff12, transparent 24px, transparent calc(100% - 24px), #d8efff12), linear-gradient(#d8efff10, transparent 24px, transparent calc(100% - 24px), #d8efff10); }
+html.ambient-particles-off .winter-frost, html.reduce-motion .winter-frost { display: none; }
+@media (prefers-reduced-motion: reduce) { .winter-frost { display: none; } }
 html[data-theme="aurora"] .ambient-canvas { opacity: .15; }
 html[data-theme="atlantic"] .ambient-canvas, html[data-theme="nightfall"] .ambient-canvas { opacity: .32; }
 .ambient-scene::before, .ambient-scene::after { content: ''; position: absolute; inset: -15%; pointer-events: none; }
@@ -532,7 +535,8 @@ html[data-theme="atlantic"] .ambient-canvas, html[data-theme="nightfall"] .ambie
 @keyframes ambient-fall { from { transform: translate3d(0, -43vh, 0) rotate(-55deg); opacity: 0; } 13% { opacity: .7; } 85% { opacity: .55; } to { transform: translate3d(var(--particle-drift), 77vh, 0) rotate(320deg); opacity: 0; } }
 @keyframes ambient-rise { from { transform: translate3d(0, 45vh, 0) scale(.6); opacity: 0; } 18% { opacity: .8; } 82% { opacity: .52; } to { transform: translate3d(var(--particle-drift), -75vh, 0) scale(1.2); opacity: 0; } }
 @keyframes ambient-twinkle { from { transform: translate3d(0, 0, 0) scale(.7); opacity: .18; } 50% { opacity: .78; } to { transform: translate3d(var(--particle-drift), -10px, 0) scale(1.1); opacity: .28; } }
-html[data-theme="default"] .ambient-scene, html[data-theme="custom"] .ambient-scene, html[data-theme="lime"] .ambient-scene, html[data-theme="surface"] .ambient-scene, html[data-theme="aero"] .ambient-scene, html[data-theme="blue"] .ambient-scene, html[data-theme="teal"] .ambient-scene, html[data-theme="forest"] .ambient-scene { display: none; }
+html:is([data-theme="default"], [data-theme="custom"], [data-theme="lime"], [data-theme="surface"], [data-theme="aero"], [data-theme="blue"], [data-theme="teal"], [data-theme="forest"]) .ambient-scene::before,
+html:is([data-theme="default"], [data-theme="custom"], [data-theme="lime"], [data-theme="surface"], [data-theme="aero"], [data-theme="blue"], [data-theme="teal"], [data-theme="forest"]) .ambient-scene::after { display: none; }
 html[data-theme="atlantic"] .ambient-scene { --ambient-glow-a: #1bc4d828; --ambient-glow-b: #287ac41b; }
 html[data-theme="atlantic"] .ambient-scene::after, html[data-theme="abyss"] .ambient-scene::after { background: repeating-radial-gradient(ellipse at 58% -25%, transparent 0 82px, #8adeec0c 84px 86px, transparent 88px 166px); opacity: .42; }
 html[data-theme="atlantic"] .ambient-particle, html[data-theme="abyss"] .ambient-particle { border: 1px solid #b0faff77; background: #8bdfed18; box-shadow: inset 1px 1px 3px #b5fcff44; animation-name: ambient-rise; }
