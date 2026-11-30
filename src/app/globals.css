@@ -522,6 +522,9 @@ body { background: var(--ambient-art), radial-gradient(ellipse at 85% 0%, rgba(v
 body > main, body > .site-footer { position: relative; z-index: 4; }
 .ambient-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: .7; pointer-events: none; }
 .winter-frost { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 24px 3px #dcefff1a; background: linear-gradient(90deg, #d8efff12, transparent 24px, transparent calc(100% - 24px), #d8efff12), linear-gradient(#d8efff10, transparent 24px, transparent calc(100% - 24px), #d8efff10); }
+html[data-theme="default"] :is(.media-poster, .continue-image)::before { content: ''; position: absolute; z-index: 3; inset: 0 0 auto; height: clamp(22px, 3vw, 38px); background: url('/snow-cap.svg') center top / 100% 100% no-repeat; pointer-events: none; }
+html[data-theme="default"] :is(.nav-link, .catalog-filters > label, .catalog-filters > button, .search-page-field) { position: relative; }
+html[data-theme="default"] :is(.nav-link, .catalog-filters > label, .catalog-filters > button, .search-page-field)::before { content: ''; position: absolute; z-index: 1; top: -6px; left: 12%; right: 12%; height: 10px; border-radius: 6px 6px 2px 2px; background: radial-gradient(circle at 50% 100%, #f1f9ff 5px, transparent 5.6px) 0 0 / 17px 10px repeat-x, radial-gradient(circle at 50% 100%, #cfe6f7 4px, transparent 4.6px) 9px 3px / 23px 10px repeat-x, linear-gradient(#e4f2fc, #e4f2fc) 0 100% / 100% 4px no-repeat; pointer-events: none; }
 html.ambient-particles-off .winter-frost, html.reduce-motion .winter-frost { display: none; }
 @media (prefers-reduced-motion: reduce) { .winter-frost { display: none; } }
 html[data-theme="aurora"] .ambient-canvas { opacity: .15; }
