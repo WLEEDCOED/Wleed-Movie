@@ -42,7 +42,7 @@ export function generateTVServers(tmdbId: number, season: number, episode: numbe
     {
       id: 'atlantic',
       name: 'Atlantic',
-      embedUrl: `https://atlantic.st/embed/tv/${tmdbId}/${season}/${episode}`,
+      embedUrl: `https://atlantic.bz/embed/tv/${tmdbId}/${season}/${episode}`,
       quality: 'HD',
       isTrusted: false,
       language: 'مترجم',
@@ -71,7 +71,7 @@ export function generateMovieServers(tmdbId: number): StreamServer[] {
     {
       id: 'atlantic',
       name: 'Atlantic',
-      embedUrl: `https://atlantic.st/embed/movie/${tmdbId}`,
+      embedUrl: `https://atlantic.bz/embed/movie/${tmdbId}`,
       quality: 'HD',
       isTrusted: false,
       language: 'مترجم',
