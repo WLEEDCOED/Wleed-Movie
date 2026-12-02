@@ -2,6 +2,8 @@
 
 Baseline: `573601f` on `main`. This branch is an isolated experiment; leave the existing public domain pointing at its current deployment.
 
+Hosted separately in the `wleedmovie-subtitle-trial` Vercel project. Its production domain is `https://wleedmovie-subtitle-trial-five.vercel.app`, with the entry page at `/subtitle-trial`. Only the locally configured TMDB and SubDL settings are copied to this project; admin credentials and analytics storage are not shared. `vercel.json` explicitly selects the existing Next.js framework for the new project.
+
 Enable only on the trial deployment with `NEXT_PUBLIC_AUTO_ARABIC_SUBTITLES_TRIAL=true` at build time. Without the flag, existing players keep their original URLs and the trial landing page returns 404.
 
 Vidora's documented `sub_file` and `sub_label` parameters load a same-site VTT track. The existing subtitle endpoint finds and normalizes Arabic files from the configured sources. Vidora selects its external track automatically and renders cues against its own video clock, including after seeking and fullscreen. No parent-page subtitle overlay, new AI subscription, altered sandbox permissions, or polling is introduced. Existing resume parameters are retained by PlayerFrame.
