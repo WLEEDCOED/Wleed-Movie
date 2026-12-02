@@ -4,9 +4,12 @@ import { useState, useEffect, useSyncExternalStore } from 'react';
 import PlayerFrame from './PlayerFrame';
 import { getWatchServer, recordWatchVisit, type WatchInfo } from '@/lib/watch-history';
 import { getSubtitleDownloadUrl, SUBTITLE_SOURCE_NAMES, type SubtitleSource } from '@/lib/servers';
+import { withAutomaticArabicSubtitles } from '@/lib/automatic-subtitles';
 
 const noSubscription = () => () => {};
 const serverSnapshot = () => undefined;
+const getSiteOrigin = () => window.location.origin;
+const subtitleTrial = process.env.NEXT_PUBLIC_AUTO_ARABIC_SUBTITLES_TRIAL === 'true';
 
 interface Server {
   id: string;
@@ -46,12 +49,17 @@ export default function ServerSwitcher({
   const [atlanticRefreshKey, setAtlanticRefreshKey] = useState(0);
   const [availability, setAvailability] = useState<{ key: string; sources: SubtitleSource[] } | null>(null);
   const [checkingSubtitles, setCheckingSubtitles] = useState(false);
+  const [automaticSubtitles, setAutomaticSubtitles] = useState(true);
+  const siteOrigin = useSyncExternalStore(noSubscription, getSiteOrigin, serverSnapshot);
   const availabilityKey = `${mediaType}-${tmdbId ?? 0}-${season ?? 0}-${episode ?? 0}`;
   const activeServerId = selection?.video === availabilityKey ? selection.id : savedServerId;
   const activeServer = servers.find(server => server.id === activeServerId) ?? defaultServer;
   const subSources = availability?.key === availabilityKey ? availability.sources : null;
   const subAvailable = subSources ? subSources.length > 0 : null;
   const blockPopups = !activeServer || !serversAllowingPopups.includes(activeServer.id);
+  const playerUrl = subtitleTrial && automaticSubtitles && activeServer?.id === 'vidora' && tmdbId && siteOrigin
+    ? withAutomaticArabicSubtitles(activeServer.embedUrl, siteOrigin, { tmdbId, mediaType, season, episode })
+    : activeServer?.embedUrl;
 
   useEffect(() => {
     if (!tmdbId) return;
@@ -121,8 +129,8 @@ export default function ServerSwitcher({
 
   return (
     <div className="watch-switcher space-y-4">
-      {activeServer && savedServerId !== undefined ? (
-        <PlayerFrame src={activeServer.embedUrl} title={`مشغل ${activeServer.name}`} watchInfo={watchInfo} blockPopups={blockPopups} refreshKey={activeServer.id === 'atlantic' ? atlanticRefreshKey : 0} />
+      {activeServer && playerUrl && savedServerId !== undefined ? (
+        <PlayerFrame src={playerUrl} title={`مشغل ${activeServer.name}`} watchInfo={watchInfo} blockPopups={blockPopups} refreshKey={activeServer.id === 'atlantic' ? atlanticRefreshKey : 0} />
       ) : (
         <div className="relative rounded-2xl overflow-hidden bg-black border border-neutral-800/50 shadow-2xl shadow-black/50">
           <div className="aspect-video relative flex items-center justify-center">
@@ -154,6 +162,18 @@ export default function ServerSwitcher({
               <span>{server.name}</span>
             </button>
           ))}
+        </div>
+      )}
+
+      {subtitleTrial && activeServer?.id === 'vidora' && (
+        <div dir="rtl" className="glass rounded-xl border border-neutral-700/60 p-4 text-sm space-y-2">
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" checked={automaticSubtitles} onChange={event => setAutomaticSubtitles(event.target.checked)}
+              className="h-5 w-5 accent-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
+            <strong>إضافة الترجمة العربية تلقائيًا — تجريبي</strong>
+          </label>
+          <p className="text-neutral-300 leading-relaxed">يضيف ملف العربية المتوفر داخل Vidora ويختاره تلقائيًا. توقيته بحسب الملف المتاح؛ يمكن تعديل التأخير من إعدادات الترجمة داخل المشغل.</p>
+          <p className="text-neutral-400 text-xs">إذا لم يتوفر ملف عربي، تبقى خيارات المشغل الأصلية متاحة. تغيير الخيار يعيد تحميل المشغل مع محاولة استئناف الموضع المحفوظ.</p>
         </div>
       )}
 
