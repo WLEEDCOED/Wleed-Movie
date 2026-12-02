@@ -23,3 +23,12 @@ This does not transcribe or translate audio, does not guarantee a file exists fo
 ## Rollback
 
 The public site remains on its original deployment. Stop using the trial URL to return immediately. To disable a future deployment, remove the build-time flag and rebuild. Do not reset or overwrite the user's unrelated work in the main checkout. If the branch is merged later, revert only its scoped feature commit.
+
+## Verified on 2026-12-02
+
+- TypeScript, scoped ESLint, production build and URL identity/fallback checks passed.
+- The actual embedded Vidora player fetched 1,339 Arabic VTT cues for movie 603 and 475 for Modern Family (1421), season 2 episode 19, from the standalone trial origin.
+- Opening the captions menu showed the external Arabic track already selected with a checkmark, without selecting it manually.
+- Disable toggle removed the external-track parameters; Atlantic remained unchanged. The sandbox retained its existing permissions and the test opened zero popups.
+- The TV flow and checkbox layout passed Chromium emulation at iPhone 13 (390px) and iPad Pro 11 (834px) sizes. Native Safari/iPad hardware and exact dialogue timing still need user testing; no claim of perfect synchronization is made.
+- The original production domain still returns 404 for `/subtitle-trial`; its main checkout remains at the baseline with the same four pre-existing user edits untouched.
