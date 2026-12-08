@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { fetchArabicSubtitle } from '@/lib/subtitles-helper';
 import { parseSubtitle, serializeSubtitle, shiftCues } from '@/lib/subtitle-sync';
+import { findSubtitleReferences } from '@/lib/subtitle-sync-references';
 
 const headers = {
   'Content-Type': 'text/vtt; charset=utf-8',
@@ -23,10 +24,19 @@ export async function GET(request: Request) {
       (etag !== null && !/^[a-f0-9]{64}$/.test(etag)) || (offset !== 0 && !etag)) {
     return new Response(null, { status: 400, headers });
   }
-  const result = await fetchArabicSubtitle(tmdbId, type, season, episode);
+  const includeReferences = params.get('references') === 'true';
+  const [result, references] = await Promise.all([
+    fetchArabicSubtitle(tmdbId, type, season, episode),
+    includeReferences ? findSubtitleReferences(tmdbId, type, season, episode) : Promise.resolve([]),
+  ]);
   if (!result.hasSub) return new Response(null, { status: 404, headers });
   const version = createHash('sha256').update(result.vtt).digest('hex');
   if (etag && etag !== version) return new Response(null, { status: 409, headers });
+  if (includeReferences) {
+    return Response.json({ arabic: result.vtt, version, references, verifiedAgainstVideo: false }, {
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
   try {
     const body = offset === 0 ? result.vtt : serializeSubtitle(shiftCues(parseSubtitle(result.vtt), offset), 'vtt');
     return new Response(body, { headers: { ...headers, 'X-Subtitle-Version': version } });

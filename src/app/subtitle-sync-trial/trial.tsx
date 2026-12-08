@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import PlayerFrame from '@/components/PlayerFrame';
 import { generateMovieServers, generateTVServers } from '@/lib/servers';
 import {
-  activeCaption, alignSubtitles, MAX_SUBTITLE_LENGTH, parseSubtitle,
+  activeCaption, alignSubtitles, parseSubtitle,
   serializeSubtitle, shiftCues, type Cue,
 } from '@/lib/subtitle-sync';
 
@@ -15,7 +15,7 @@ const titles = [
 const button = 'rounded-xl border border-neutral-600 bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50';
 const injectedDelay = 3000;
 
-type Result = { demo: boolean; offset: number; cues: Cue[]; track: string };
+type Result = { demo: boolean; offset: number; cues: Cue[]; track: string; matched: boolean };
 
 function CineSrcCaptions({ cues }: { cues: Cue[] }) {
   const layer = useRef<HTMLDivElement>(null);
@@ -63,7 +63,6 @@ function TitleTrial({ title }: { title: typeof titles[number] }) {
     ? generateMovieServers(title.id)
     : generateTVServers(title.id, title.season, title.episode);
   const [selected, setSelected] = useState('vidora');
-  const [reference, setReference] = useState<File | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -87,9 +86,6 @@ function TitleTrial({ title }: { title: typeof titles[number] }) {
     setError('');
     setResult(null);
     try {
-      if (!demo && (!reference || reference.size > MAX_SUBTITLE_LENGTH)) {
-        throw new Error('اختر ملف مرجع SRT أو VTT بحجم أقل من 1 ميغابايت.');
-      }
       const track = new URL('/api/subtitle-sync-trial', window.location.origin);
       track.searchParams.set('tmdbId', String(title.id));
       track.searchParams.set('type', title.type);
@@ -97,20 +93,40 @@ function TitleTrial({ title }: { title: typeof titles[number] }) {
         track.searchParams.set('season', String(title.season));
         track.searchParams.set('episode', String(title.episode));
       }
-      const response = await fetch(track, { signal: AbortSignal.timeout(35_000) });
+      const request = new URL(track);
+      if (!demo) request.searchParams.set('references', 'true');
+      const response = await fetch(request, { signal: AbortSignal.timeout(45_000) });
       if (!response.ok) throw new Error('تعذّر جلب ملف العربية لهذا العمل حاليًا.');
-      const version = response.headers.get('X-Subtitle-Version');
+      const data = demo ? null : await response.json() as { arabic: string; version: string; references: string[] };
+      const version = data?.version ?? response.headers.get('X-Subtitle-Version');
       if (!version) throw new Error('تعذّر التحقق من نسخة ملف الترجمة.');
-      const arabic = parseSubtitle(await response.text());
-      const referenceCues = demo ? arabic : parseSubtitle(await reference!.text());
+      const arabic = parseSubtitle(data?.arabic ?? await response.text());
       const candidate = demo ? shiftCues(arabic, injectedDelay) : arabic;
-      const offset = await alignSubtitles(referenceCues, candidate);
-      if (offset === null) throw new Error('ما وجد المحرك تطابقًا واضحًا مع المرجع ولم يطبّق أي تعديل.');
+      let offset = demo ? await alignSubtitles(arabic, candidate) : 0;
+      let matched = demo;
       if (demo && offset !== -injectedDelay) throw new Error('اختبار التأخير لم يُرجع القيمة المتوقعة.');
+      if (!demo) {
+        const seenTimings = new Set<string>();
+        const offsets: number[] = [];
+        for (const text of data!.references) {
+          const reference = parseSubtitle(text);
+          const signature = reference.map(cue => cue.start + '-' + cue.end).join(',');
+          if (seenTimings.has(signature)) continue;
+          seenTimings.add(signature);
+          const estimate = await alignSubtitles(reference, arabic);
+          if (estimate !== null) offsets.push(estimate);
+        }
+        const agreed = offsets.find(value => offsets.filter(other => Math.abs(value - other) <= 500).length >= 2);
+        if (agreed !== undefined) {
+          offset = agreed;
+          matched = true;
+        }
+      }
+      if (offset === null) throw new Error('تعذّر تحديد التوقيت.');
       const fileOffset = demo ? 0 : offset;
       track.searchParams.set('offset', String(fileOffset));
       track.searchParams.set('version', version);
-      setResult({ demo, offset, cues: shiftCues(candidate, offset), track: track.href });
+      setResult({ demo, offset, matched, cues: shiftCues(candidate, offset), track: track.href });
     } catch (cause) {
       const message = cause instanceof Error && /[\u0600-\u06FF]/.test(cause.message)
         ? cause.message : 'تعذّر إكمال المزامنة. جرّب مرة ثانية.';
@@ -124,20 +140,14 @@ function TitleTrial({ title }: { title: typeof titles[number] }) {
     <div className="space-y-5">
       <div className="glass rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap gap-2">
-          <button className={button + ' border-amber-400/70'} type="button" disabled={busy} onClick={() => void run(true)}>اختبر تأخير ٣ ثوانٍ</button>
-          <button className={button} type="button" disabled={!reference || busy} onClick={() => void run(false)}>زامن باستخدام الملف المرجعي</button>
+          <button className={button + ' border-amber-400/70'} type="button" disabled={busy} onClick={() => void run(false)}>جهّز الترجمة العربية تلقائيًا</button>
         </div>
-        <label className="block text-sm text-neutral-200">
-          ملف مرجعي من نفس نسخة البث (SRT أو VTT)
-          <input className="mt-2 block w-full max-w-sm text-sm file:me-2 file:rounded-lg file:border-0 file:bg-neutral-800 file:px-3 file:py-2 file:text-white" type="file"
-            accept=".srt,.vtt" disabled={busy} onChange={event => setReference(event.target.files?.[0] ?? null)} />
-        </label>
-        <p className="text-sm leading-6 text-neutral-300">اختبار الـ٣ ثواني يقيس تصحيح المحرك باستعمال نسخة متأخرة من ملف العربية نفسه. للتحقق من التوقيت مع الحوار، اختر مرجعًا مضبوطًا على نسخة المشغّل.</p>
+        <p className="text-sm leading-6 text-neutral-300">يجلب العربية ويقارن توقيتها بملفات إنجليزية تلقائيًا. النتيجة مرشّحة حتى يتوفر مرجع من نسخة البث نفسها.</p>
         <div role="status" aria-live="polite">
           {busy && <p className="text-sm text-amber-200">جاري جلب الترجمة ومقارنة التوقيت…</p>}
           {error && <p className="text-sm text-red-300">{error}</p>}
           {result && <p className="text-sm font-semibold text-emerald-300">
-            {result.demo ? 'نتيجة الاختبار' : 'التعديل حسب المرجع'}{' '}
+            {result.demo ? 'نتيجة الاختبار' : result.matched ? 'توقيت مرشّح باتفاق ملفات الترجمة' : 'تم جلب العربية بتوقيتها الأصلي'}{' '}
             {result.offset === 0 ? '٠ ثانية' : (result.offset < 0 ? 'تقديم ' : 'تأخير ') + Math.abs(result.offset / 1000).toLocaleString('ar-SA') + ' ثانية'}
           </p>}
         </div>
@@ -152,9 +162,17 @@ function TitleTrial({ title }: { title: typeof titles[number] }) {
       <p className="text-sm leading-6 text-neutral-300">
         {selected === 'vidora' && 'Vidora يحمّل ملف العربية من صفحة الاختبار بعد ظهور النتيجة.'}
         {selected === 'cinesrc' && 'CineSrc يعرض العربية فوق الفيديو حسب وقت التشغيل. عطّل ترجمته الداخلية إذا ظهر النص مرتين، واستخدم زر تكبير الموقع لإبقاء النص ظاهرًا.'}
-        {selected === 'atlantic' && 'Atlantic: بعد ظهور النتيجة، حمّل الملف المصحّح ثم ارفعه من Captions → Upload subtitle file.'}
+        {selected === 'atlantic' && 'Atlantic يعتمد على ترجمته الداخلية حاليًا؛ الربط التلقائي بملف الموقع غير متاح في واجهة التضمين التي اختبرناها.'}
       </p>
-      {result && <button className={button} type="button" onClick={() => downloadSubtitle(result.cues)}>تحميل الترجمة المصحّحة (SRT)</button>}
+      {result && (
+        <details className="text-xs text-neutral-400">
+          <summary className="cursor-pointer">أدوات الاختبار</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className={button} type="button" disabled={busy} onClick={() => void run(true)}>اختبر تأخير ٣ ثوانٍ</button>
+            <button className={button} type="button" onClick={() => downloadSubtitle(result.cues)}>تحميل ملف الترجمة (SRT)</button>
+          </div>
+        </details>
+      )}
     </div>
   );
 }
