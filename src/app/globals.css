@@ -897,7 +897,7 @@ html[data-detail-view="compact"] .movie-detail-page .movie-hero-copy { width: mi
 }
 
 /* Seasonal home rows and lightweight holiday decorations. */
-.ranked-rail { --rank-poster: clamp(170px, 17vw, 250px); margin-block: 38px 54px; }
+.ranked-rail { --rank-poster: clamp(150px, 15vw, 220px); margin-block: 38px 54px; }
 .ranked-heading-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; }
 .ranked-heading-copy > span { color: #a8a8b2; font-size: 11px; }
 .ranked-track { list-style: none; margin: 0; gap: 24px; padding: 22px 4px 12px; }
@@ -908,7 +908,7 @@ html[data-detail-view="compact"] .movie-detail-page .movie-hero-copy { width: mi
 .ranked-track .media-poster { box-shadow: 0 10px 20px #0005; }
 .ranked-track .media-card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
 .large-poster-rail { margin-bottom: 48px; }
-.large-poster-rail .rail-track .media-card { flex-basis: clamp(170px, 17vw, 250px); }
+.large-poster-rail .rail-track .media-card { flex-basis: clamp(150px, 15vw, 220px); }
 .holiday-nav { position: relative; }
 .holiday-lights { position: absolute; inset: auto 22px -17px; height: 19px; display: flex; justify-content: space-around; align-items: flex-start; border-top: 2px solid #335442; border-radius: 45% 45% 0 0; pointer-events: none; }
 .holiday-bulb { position: relative; display: block; width: 6px; height: 10px; margin-top: 3px; border-radius: 3px 3px 5px 5px; color: #ed6b72; background: currentColor; box-shadow: 0 2px 8px currentColor; opacity: .85; }
@@ -920,10 +920,10 @@ html[data-detail-view="compact"] .movie-detail-page .movie-hero-copy { width: mi
 .holiday-logo .logo-clapper::before { content: ''; position: absolute; width: 23px; height: 17px; top: -9px; right: -5px; transform: rotate(22deg); background: linear-gradient(to bottom, #c94651 0 70%, #f4f6fc 70%); border-radius: 17px 5px 3px 3px; box-shadow: 0 1px 3px #0005; }
 .holiday-logo .logo-clapper::after { content: ''; position: absolute; width: 7px; height: 7px; top: -8px; right: -9px; border-radius: 50%; background: #f4f6fc; }
 @media (max-width: 740px) {
-  .ranked-rail { --rank-poster: clamp(140px, 39vw, 185px); margin-block: 28px 36px; }
+  .ranked-rail { --rank-poster: clamp(125px, 34.5vw, 165px); margin-block: 28px 36px; }
   .ranked-track { gap: 14px; }
   .ranked-number { -webkit-text-stroke-width: 1.5px; }
-  .large-poster-rail .rail-track .media-card { flex-basis: clamp(150px, 40vw, 185px); }
+  .large-poster-rail .rail-track .media-card { flex-basis: clamp(130px, 35vw, 165px); }
   .holiday-nav { position: fixed; }
   .holiday-lights { top: -15px; bottom: auto; height: 13px; }
   .holiday-bulb { width: 5px; height: 7px; box-shadow: 0 1px 5px currentColor; }
