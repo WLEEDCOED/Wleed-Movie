@@ -229,6 +229,27 @@ export async function getTrending(): Promise<TMDBTrending[]> {
   return data.results.filter(r => r.media_type === 'tv' || r.media_type === 'movie');
 }
 
+export async function getDailyTrending(): Promise<TMDBTrending[]> {
+  const data = await fetchMergedList('/trending/all/day');
+  return data.results.filter(item => item.media_type === 'movie' || item.media_type === 'tv').slice(0, 10);
+}
+
+export async function getChristmasMovies(page = 1): Promise<DiscoverResult> {
+  const data = await fetchMergedList('/discover/movie', {
+    with_keywords: '207317',
+    sort_by: 'popularity.desc',
+    include_adult: 'false',
+    'primary_release_date.lte': new Date().toISOString().slice(0, 10),
+    page: String(page),
+  });
+  return {
+    results: data.results.map(item => ({ ...item, media_type: 'movie' })),
+    totalPages: Math.min(data.total_pages || 1, 500),
+    totalResults: data.total_results || 0,
+    page: data.page || page,
+  };
+}
+
 export async function getTrendingTV(): Promise<TMDBTrending[]> {
   const data = await fetchMergedList('/trending/tv/week');
   return data.results.map(r => ({ ...r, media_type: 'tv' }));

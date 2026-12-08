@@ -895,3 +895,38 @@ html[data-detail-view="compact"] .movie-detail-page .movie-hero-copy { width: mi
   .landing-page .feature-hero { width: 100%; max-width: 100%; }
   .landing-page .landing-content { width: calc(100% - 40px); max-width: none; }
 }
+
+/* Seasonal home rows and lightweight holiday decorations. */
+.ranked-rail { --rank-poster: clamp(170px, 17vw, 250px); margin-block: 38px 54px; }
+.ranked-heading-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; }
+.ranked-heading-copy > span { color: #a8a8b2; font-size: 11px; }
+.ranked-track { list-style: none; margin: 0; gap: 24px; padding: 22px 4px 12px; }
+.ranked-item { position: relative; isolation: isolate; display: flex; align-items: flex-end; flex: 0 0 calc(var(--rank-poster) * 1.38); padding-left: calc(var(--rank-poster) * .38); scroll-snap-align: start; }
+.ranked-number { position: absolute; z-index: -1; left: 0; bottom: -14px; color: transparent; -webkit-text-stroke: 2px #bfc5d083; font-family: Arial, sans-serif; font-size: calc(var(--rank-poster) * 1.12); font-weight: 800; line-height: 1; letter-spacing: -.09em; user-select: none; }
+.ranked-track .ranked-item .media-card { flex: 0 0 var(--rank-poster); width: var(--rank-poster); animation: none; }
+.rank-double { flex-basis: calc(var(--rank-poster) * 1.65); padding-left: calc(var(--rank-poster) * .65); }
+.ranked-track .media-poster { box-shadow: 0 10px 20px #0005; }
+.ranked-track .media-card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+.large-poster-rail { margin-bottom: 48px; }
+.large-poster-rail .rail-track .media-card { flex-basis: clamp(170px, 17vw, 250px); }
+.holiday-nav { position: relative; }
+.holiday-lights { position: absolute; inset: auto 22px -17px; height: 19px; display: flex; justify-content: space-around; align-items: flex-start; border-top: 2px solid #335442; border-radius: 45% 45% 0 0; pointer-events: none; }
+.holiday-bulb { position: relative; display: block; width: 6px; height: 10px; margin-top: 3px; border-radius: 3px 3px 5px 5px; color: #ed6b72; background: currentColor; box-shadow: 0 2px 8px currentColor; opacity: .85; }
+.holiday-bulb::before { content: ''; position: absolute; top: -4px; left: 1px; width: 4px; height: 5px; background: #304e3e; border-radius: 1px; }
+.holiday-bulb:nth-child(4n + 2) { color: #f6cc69; margin-top: 5px; }
+.holiday-bulb:nth-child(4n + 3) { color: #7fcb9b; margin-top: 7px; }
+.holiday-bulb:nth-child(4n) { color: #8aaef1; margin-top: 5px; }
+.holiday-logo .logo-clapper { position: relative; }
+.holiday-logo .logo-clapper::before { content: ''; position: absolute; width: 23px; height: 17px; top: -9px; right: -5px; transform: rotate(22deg); background: linear-gradient(to bottom, #c94651 0 70%, #f4f6fc 70%); border-radius: 17px 5px 3px 3px; box-shadow: 0 1px 3px #0005; }
+.holiday-logo .logo-clapper::after { content: ''; position: absolute; width: 7px; height: 7px; top: -8px; right: -9px; border-radius: 50%; background: #f4f6fc; }
+@media (max-width: 740px) {
+  .ranked-rail { --rank-poster: clamp(140px, 39vw, 185px); margin-block: 28px 36px; }
+  .ranked-track { gap: 14px; }
+  .ranked-number { -webkit-text-stroke-width: 1.5px; }
+  .large-poster-rail .rail-track .media-card { flex-basis: clamp(150px, 40vw, 185px); }
+  .holiday-nav { position: fixed; }
+  .holiday-lights { top: -15px; bottom: auto; height: 13px; }
+  .holiday-bulb { width: 5px; height: 7px; box-shadow: 0 1px 5px currentColor; }
+  .ranked-heading-copy > span { font-size: 10px; }
+}
+html.ambient-particles-off .holiday-lights { display: none; }

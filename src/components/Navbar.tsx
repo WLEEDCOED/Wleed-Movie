@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import AppearanceSettings from './AppearanceSettings';
 import AmbientCanvas from './AmbientCanvas';
+import HolidayLights from './HolidayLights';
 
 const links = [
   { href: '/', label: 'Home', icon: '⌂' },
@@ -36,10 +37,11 @@ export default function Navbar() {
   return <>
     {!isWatchPage && pathname !== '/admin' && <div className="ambient-scene" aria-hidden="true"><span className="winter-frost" /><AmbientCanvas /></div>}
     <header className={`site-header${isWatchPage ? ' watch-header' : ''}`}>
-      <Link href="/" className="site-logo" aria-label="WleedMovie home">
+      <Link href="/" className={`site-logo${pathname === '/' ? ' holiday-logo' : ''}`} aria-label="WleedMovie home">
         <span className="logo-clapper">◩</span><span className="logo-word">WLEED<span>MOVIE</span></span>
       </Link>
-      <nav className="floating-nav" aria-label="Main navigation">
+      <nav className={`floating-nav${pathname === '/' ? ' holiday-nav' : ''}`} aria-label="Main navigation">
+        {pathname === '/' && <HolidayLights />}
         {links.map(link => <Link key={link.href} href={link.href} onClick={() => setSettingsOpen(false)} className={`nav-link ${pathname === link.href ? 'active' : ''}`}><span className="nav-icon">{link.icon}</span><span className="nav-label">{link.label}</span></Link>)}
         <span className="nav-divider" />
         <Link href="/search" className="nav-tool" aria-label="Search" onClick={() => setSettingsOpen(false)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></Link>
